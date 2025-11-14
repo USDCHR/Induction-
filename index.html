@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Employee Induction Feedback Form</title>
+<style>
+  body { font-family: 'Segoe UI', Tahoma, sans-serif; background-color: #f9f7ff; color: #333; margin: 0; padding: 0; }
+  h1 { text-align: center; background-color: #6b4ce6; color: white; padding: 20px; border-radius: 0 0 10px 10px; }
+  form { max-width: 900px; margin: 30px auto; background: white; padding: 30px; border-radius: 15px; box-shadow: 0 4px 15px rgba(0,0,0,0.1); }
+  fieldset { border: 2px solid #dcd6ff; border-radius: 10px; margin-bottom: 25px; padding: 20px; }
+  legend { font-weight: bold; color: #4c34c0; padding: 0 10px; }
+  label { display: block; margin-top: 15px; font-weight: 500; }
+  input[type="text"], input[type="date"], select, textarea {
+    width: 100%; padding: 8px; margin-top: 5px; border: 1px solid #ccc; border-radius: 6px; font-size: 15px;
+  }
+  textarea { resize: vertical; height: 80px; }
+  .checkbox-group { margin-top: 10px; }
+  .checkbox-group label { display: block; margin-bottom: 6px; }
+  .rating { display: flex; flex-direction: row-reverse; justify-content: flex-end; }
+  .rating input { display: none; }
+  .rating label { font-size: 25px; color: #ccc; cursor: pointer; transition: color 0.2s; }
+  .rating input:checked ~ label, .rating label:hover, .rating label:hover ~ label { color: #ffb400; }
+  button { background-color: #6b4ce6; color: white; border: none; padding: 12px 25px; border-radius: 8px; font-size: 16px; cursor: pointer; display: block; margin: 0 auto; }
+  button:hover { background-color: #5633cc; }
+</style>
+</head>
+<body>
+<h1>Employee Induction & Orientation Feedback</h1>
+
+<form id="feedbackForm">
+  <fieldset>
+    <legend>Employee Details</legend>
+    <label>Employee Name:</label><input type="text" name="employeeName" required>
+    <label>Employment Code (e.g., USDC001):</label><input type="text" name="employmentCode" required>
+    <label>Date of Joining:</label><input type="date" name="dateOfJoining" required>
+    <label>Department / Function:</label><input type="text" name="department" required>
+    <label>Mode of Session:</label>
+    <select name="modeOfSession" required>
+      <option value="">-- Select --</option>
+      <option>In-Person</option><option>Virtual</option><option>Hybrid</option>
+    </select>
+  </fieldset>
+
+  <fieldset>
+    <legend>Program Content and Structure</legend>
+    <script>
+      const aspects = [
+        "Relevance of topics covered","Clarity of objectives and outcomes",
+        "Organization and flow of sessions","Duration and pacing",
+        "Usefulness of provided materials","Balance between information and engagement",
+        "Subject knowledge of facilitator","Clarity in communication",
+        "Ability to engage participants","Responsiveness to questions","Overall effectiveness"
+      ];
+      document.write(aspects.map((a,i)=>`
+        <label>${i+1}. ${a}:</label>
+        <select name="aspect${i+1}">
+          <option value="">-- Select Rating --</option>
+          <option>Need Improvement</option><option>Average</option>
+          <option>Good</option><option>Very Good</option><option>Excellent</option>
+        </select>
+      `).join(''));
+    </script>
+  </fieldset>
+
+  <fieldset>
+    <legend>Learning Outcome</legend>
+    <label>The program helped me understand:</label>
+    <div class="checkbox-group">
+      <label><input type="checkbox" name="outcome" value="vision"> Organization’s vision, mission, and values</label>
+      <label><input type="checkbox" name="outcome" value="policies"> Key policies and procedures</label>
+      <label><input type="checkbox" name="outcome" value="roles"> My role and responsibilities</label>
+      <label><input type="checkbox" name="outcome" value="culture"> Organizational culture</label>
+      <label><input type="checkbox" name="outcome" value="resources"> Employee resources/support systems</label>
+    </div>
+
+    <label>What did you like most?</label><textarea name="likes"></textarea>
+    <label>What could be improved?</label><textarea name="improvements"></textarea>
+    <label>Comments:</label><textarea name="comments"></textarea>
+
+    <label>Overall rating:</label>
+    <div class="rating">
+      <input type="radio" name="rating" id="star5" value="5"><label for="star5">★</label>
+      <input type="radio" name="rating" id="star4" value="4"><label for="star4">★</label>
+      <input type="radio" name="rating" id="star3" value="3"><label for="star3">★</label>
+      <input type="radio" name="rating" id="star2" value="2"><label for="star2">★</label>
+      <input type="radio" name="rating" id="star1" value="1"><label for="star1">★</label>
+    </div>
+  </fieldset>
+
+  <button type="submit">Submit</button>
+</form>
+
+<script>
+document.getElementById("feedbackForm").addEventListener("submit", async function(e){
+  e.preventDefault();
+
+  const formData = new FormData(this);
+  const data = {};
+  formData.forEach((value,key)=>{
+    if(key==="outcome"){
+      if(!data[key]) data[key]=[];
+      data[key].push(value);
+    } else {
+      data[key] = value;
+    }
+  });
+
+  data.outcome = data.outcome ? data.outcome.join(", ") : "";
+
+  const url = "https://script.google.com/macros/s/AKfycbw9roWvzHZ2xLsVbhhMue-3xWcAG5y3bTs9-r8xy_WV6vxrfbcXoAM6LUWGrjjtzGX3Fw/exec";
+
+  try{
+    let res = await fetch(url,{
+      method:"POST",
+      headers:{"Content-Type":"application/json"},
+      body: JSON.stringify(data)
+    });
+
+    let result = await res.json();
+    if(result.status==="success"){
+      alert("Submitted Successfully!");
+      this.reset();
+    } else {
+      alert("Error: " + result.message);
+    }
+  } catch(err){
+    alert("Submission Failed!");
+  }
+});
+</script>
+
+</body>
+</html>
